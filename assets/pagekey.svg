@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Outer keycap base (3D bevel) -->
+  <rect x="8" y="8" width="112" height="112" rx="22" fill="#27272a" stroke="#f59e0b" stroke-width="4"/>
+  <!-- Keycap top surface -->
+  <rect x="18" y="14" width="92" height="88" rx="14" fill="#18181b" stroke="#52525b" stroke-width="2.5"/>
+  <!-- Back page (stacked) -->
+  <rect x="46" y="26" width="38" height="48" rx="4" fill="none" stroke="#71717a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Front PDF page -->
+  <path d="M38 34h26l12 12v36a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V38a4 4 0 0 1 4-4z" fill="#18181b" stroke="#e4e4e7" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M64 34v12h12" fill="none" stroke="#e4e4e7" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Page number / split accent -->
+  <line x1="44" y1="58" x2="66" y2="58" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="44" y1="68" x2="60" y2="68" stroke="#a1a1aa" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Subtle keycap label -->
+  <text x="64" y="114" text-anchor="middle" font-family="monospace, sans-serif" font-size="11" font-weight="bold" fill="#f59e0b" letter-spacing="1.5">PAGE</text>
+</svg>

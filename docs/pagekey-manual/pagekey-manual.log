@@ -136,6 +136,8 @@ warning         > tikz graphics loaded, this can impact runtime
 warning         >
 structures      > bookmark: Pagekey Manual
 structure       > sectioning > title @ level 2 : 0.0 -> Pagekey Manual
+graphics        > compactors > registered: preset : default | demo | merge | tikz | yes
+graphics        > compactors > using: preset : default
 structures      > bookmark: Installation
 structure       > sectioning > section @ level 3 : 0.0.1 -> Installation
 structures      > bookmark: Page Range Expressions
@@ -244,18 +246,19 @@ system          >   68: filename=tikzlibrarytopaths.code.tex filetype=tex format
 system          >   69: filename=pgfmoduledecorations.code.tex filetype=tex format=tex foundname=/home/codegpt/.context/tex/texmf-local/tex/generic/pgf/modules/pgfmoduledecorations.code.tex fullname=/home/codegpt/.context/tex/texmf-local/tex/generic/pgf/modules/pgfmoduledecorations.code.tex usedmethod=database
 system          >   70: filename=tikzlibrarybackgrounds.code.tex filetype=tex format=tex foundname=/home/codegpt/.context/tex/texmf-local/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarybackgrounds.code.tex fullname=/home/codegpt/.context/tex/texmf-local/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarybackgrounds.code.tex usedmethod=database
 system          >   71: filename=tikzlibrarycalc.code.tex filetype=tex format=tex foundname=/home/codegpt/.context/tex/texmf-local/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarycalc.code.tex fullname=/home/codegpt/.context/tex/texmf-local/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarycalc.code.tex usedmethod=database
-system          >   72: filename=texgyrepagella-italic filetype=otf format=otf foundname=/home/codegpt/.context/tex/texmf/fonts/data/gust/tex-gyre/pagella/texgyrepagella-italic.otf fullname=/home/codegpt/.context/tex/texmf/fonts/data/gust/tex-gyre/pagella/texgyrepagella-italic.otf usedmethod=database
-system          >   73: filename=lmmono10-regular filetype=otf format=otf foundname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmmono10-regular.otf fullname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmmono10-regular.otf usedmethod=database
-system          >   74: filename=texgyrepagella-bold filetype=otf format=otf foundname=/home/codegpt/.context/tex/texmf/fonts/data/gust/tex-gyre/pagella/texgyrepagella-bold.otf fullname=/home/codegpt/.context/tex/texmf/fonts/data/gust/tex-gyre/pagella/texgyrepagella-bold.otf usedmethod=database
-system          >   75: filename=lmmonolt10-bold filetype=otf format=otf foundname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmmonolt10-bold.otf fullname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmmonolt10-bold.otf usedmethod=database
-system          >   76: filename=lmsans10-regular filetype=otf format=otf foundname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmsans10-regular.otf fullname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmsans10-regular.otf usedmethod=database
-system          >   77: filename=lpdf-pdx.xml filetype=tex foundname=/home/codegpt/.context/tex/texmf-context/tex/context/base/mkiv/lpdf-pdx.xml fullname=/home/codegpt/.context/tex/texmf-context/tex/context/base/mkiv/lpdf-pdx.xml usedmethod=database
+system          >   72: filename=compactors-preset.lua filetype=lua foundname=/home/codegpt/.context/tex/texmf-context/tex/context/base/mkxl/compactors-preset.lua fullname=/home/codegpt/.context/tex/texmf-context/tex/context/base/mkxl/compactors-preset.lua usedmethod=database
+system          >   73: filename=texgyrepagella-italic filetype=otf format=otf foundname=/home/codegpt/.context/tex/texmf/fonts/data/gust/tex-gyre/pagella/texgyrepagella-italic.otf fullname=/home/codegpt/.context/tex/texmf/fonts/data/gust/tex-gyre/pagella/texgyrepagella-italic.otf usedmethod=database
+system          >   74: filename=lmmono10-regular filetype=otf format=otf foundname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmmono10-regular.otf fullname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmmono10-regular.otf usedmethod=database
+system          >   75: filename=texgyrepagella-bold filetype=otf format=otf foundname=/home/codegpt/.context/tex/texmf/fonts/data/gust/tex-gyre/pagella/texgyrepagella-bold.otf fullname=/home/codegpt/.context/tex/texmf/fonts/data/gust/tex-gyre/pagella/texgyrepagella-bold.otf usedmethod=database
+system          >   76: filename=lmmonolt10-bold filetype=otf format=otf foundname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmmonolt10-bold.otf fullname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmmonolt10-bold.otf usedmethod=database
+system          >   77: filename=lmsans10-regular filetype=otf format=otf foundname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmsans10-regular.otf fullname=/home/codegpt/.context/tex/texmf/fonts/data/gust/lm/lmsans10-regular.otf usedmethod=database
+system          >   78: filename=lpdf-pdx.xml filetype=tex foundname=/home/codegpt/.context/tex/texmf-context/tex/context/base/mkiv/lpdf-pdx.xml fullname=/home/codegpt/.context/tex/texmf-context/tex/context/base/mkiv/lpdf-pdx.xml usedmethod=database
 system          > stop used files
 system          > start commandline options
-system          >   currentrun="3"
+system          >   currentrun="1"
 system          >   fulljobname="./pagekey-manual.tex"
 system          >   input="./pagekey-manual.tex"
-system          >   kindofrun="2"
+system          >   kindofrun="1"
 system          >   maxnofruns="9"
 system          >   texmfbinpath="/home/codegpt/.context/tex/texmf-linux-64/bin"
 system          > stop commandline options
@@ -276,32 +279,32 @@ system          >   min     150000   10000000     150000     150000   10000000  
 system          >   set     500000   10000000     250000     250000   50000000   10000000   10000000     100000       2000      10000     100000     500000     100000        250        250        250         10
 system          >   stp     100000    1000000     100000     100000    5000000    1000000    1000000      10000        250       1000      10000      10000        250        250         50         25         10
 system          > 
-system          >   mem     150000    1212435     150000              10000000    2000000    1000000      10000        500       1000      20000      10000        250        250         50        500         10
+system          >   mem     150000    1212563     150000              10000000    2000000    1000000      10000        500       1000      20000      10000        250        250         50        500         10
 system          >   itm         16          1         16                     9          8          1         32         32        116          4         16          8          8         28         72        116
 system          >   ext          0          0          0          0       5440          0          0          0          0          0          0          0    2413080         96          0          0          0
-system          >   all    2400000    1212435    2400000          1   90005440   16000000    1000000     320000      16000     116000      80000     160000    2415080       2096       1400      36000       1160
+system          >   all    2400000    1212563    2400000          1   90005440   16000000    1000000     320000      16000     116000      80000     160000    2415080       2096       1400      36000       1160
 system          > 
 system          >   ini    2150736     977304          0      53567          0     591125                                                                                       0                                 
-system          >   ptr      64365                  7345      64348                795888          0          0          0          0          0          0         12          1         28         11          0
-system          >   top      64365                495867     262146      32024     801070        451         58          8         20         61        681        250        250         50        500         10
+system          >   ptr      64379                  7347      64362                795947          0          0          0          0          0          0         12          1         28         11          0
+system          >   top      64379                495867     262146      30867     801135        451         58          8         20         61        708        250        250         50        500         10
 system          >   ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 system          > 
 system          >   current input type    : initial
 system          > 
-system          >   approximate memory    : 118392715 (112 MB)
+system          >   approximate memory    : 118392843 (112 MB)
 system          > 
 system          >   expansion depth       : min: 10000, max: 1000000, set: 10000, top: 18
 system          > 
 system          >   luabytecode registers : 1019
 system          >   luabytecode bytes     : 16320 (0 MB)
-system          >   luastate bytes now    : 58198925 (55 MB)
-system          >   luastate bytes max    : 58198925 (55 MB)
+system          >   luastate bytes now    : 57946475 (55 MB)
+system          >   luastate bytes max    : 57946475 (55 MB)
 system          > 
 system          >   file callbacks        : 40251
-system          >   saved callbacks       : 878
-system          >   direct callbacks      : 7
-system          >   function callbacks    : 1540
-system          >   value callbacks       : 902
+system          >   saved callbacks       : 889
+system          >   direct callbacks      : 8
+system          >   function callbacks    : 1562
+system          >   value callbacks       : 905
 system          >   message callbacks     : 0
 system          >   bytecode callbacks    : 626
 system          > 
@@ -312,16 +315,16 @@ system          >   mp text callbacks     : 0
 system          >   mp script callbacks   : 0
 system          >   mp log callbacks      : 0
 system          > 
-system          >   total callbacks       : 44204
+system          >   total callbacks       : 44241
 system          >   mp total callbacks    : 0
 system          >   backend callbacks     : 0
 system          > 
 system          >   linebreak statistics  : context      calls     first    second     final  passonly   subpass
 system          > 
-system          >   linebreak statistics  : normal          59        59         0         8         0         0
+system          >   linebreak statistics  : normal          61        61         0         8         0         0
 system          >   linebreak statistics  : vbox            21        21         0         0         0         0
 system          > 
-system          >   linebreak statistics  :                 80        80         0         8         0         0
+system          >   linebreak statistics  :                 82        82         0         8         0         0
 system          > 
 system          >   linebreak statistics  : brokenlines        1
 system          >   linebreak statistics  : textlines         63
@@ -334,8 +337,8 @@ system          >   hyphenation state     : words            83
 system          > 
 mkxl run stats  > used config file: selfautoparent:/texmf/web2c/texmfcnf.lua
 mkxl run stats  > used cache path: /home/codegpt/.context/tex/texmf-cache/luametatex-cache/context/5fe67e0bfe781ce0dde776fb1556f32e
-mkxl run stats  > resource resolver: loadtime 0.004 seconds, 0 scans with scantime 0.000 seconds, 0 shared scans, 77 found files, scanned paths: <none>
-mkxl run stats  > stored bytecode data: 519 modules (0.136 sec), 107 tables (0.008 sec), 626 chunks (0.144 sec)
+mkxl run stats  > resource resolver: loadtime 0.002 seconds, 0 scans with scantime 0.000 seconds, 0 shared scans, 78 found files, scanned paths: <none>
+mkxl run stats  > stored bytecode data: 519 modules (0.136 sec), 107 tables (0.009 sec), 626 chunks (0.146 sec)
 mkxl run stats  > traced context lua functions: maxstack: 1909, freed: 0, unreachable: 1909
 system          >
 system          > global 'pgf'
@@ -343,22 +346,24 @@ system          >   directlua] : 0=1
 system          >
 mkxl run stats  > cleaned up reserved nodes: 80 nodes, 7 lists of 459
 mkxl run stats  > node memory usage: 6 attribute, 3 attributelist, 1 dir, 13 fontspec, 1 glue, 136 gluespec, 1 kern, 661 mathspec, 2 penalty, 56 specification, 2 temp
-mkxl run stats  > node list callback tasks: 17 unique task lists, 13 instances (re)created, 497 calls
+mkxl run stats  > node list callback tasks: 17 unique task lists, 13 instances (re)created, 506 calls
 mkxl run stats  > used backend: pdf
 mkxl run stats  > randomizer: resumed with value 0.44531148285597821
-mkxl run stats  > jobdata time: 0.001 seconds saving, 0.000 seconds loading
-mkxl run stats  > callbacks: file: 40251, saved: 878, direct: 7, function: 1540, value: 902, message: 0, bytecode: 626, late 0, total: 44204 (22102 per page)
+mkxl run stats  > jobdata time: 0.001 seconds saving, 0.001 seconds loading
+mkxl run stats  > callbacks: file: 40251, saved: 889, direct: 8, function: 1562, value: 905, message: 0, bytecode: 626, late 0, total: 44241 (22121 per page)
 mkxl run stats  > loaded tex modules: 1 requested, all found (*-tikz)
 mkxl run stats  > loaded patterns: en::1, load time: 0.000
 mkxl run stats  > interactive elements: 0 references, 11 destinations
 mkxl run stats  > loaded fonts: 8 files: texgyrepagellamathcompanion-regular.otf, lmmono10-regular.otf, lmmonolt10-bold.otf, lmsans10-regular.otf, texgyrepagella-bold.otf, texgyrepagella-italic.otf, texgyrepagella-math.otf, texgyrepagella-regular.otf
 mkxl run stats  > font engine: otf 3.158, afm 1.541, tfm 1.000, 10 instances, 2 shared in backend, 2 common vectors, 0 common hashes, load time 0.063 seconds 
 mkxl run stats  > math tweaking time: 0.015 seconds, 6 math goodie tables
+mkxl run stats  > graphics processing time: 0.001 seconds including tex, 1 processed images, 1 unique asked, 1 bad names
 mkxl run stats  > font embedding time: 0.005 seconds, 6 fonts
-mkxl run stats  > result saved in file: ./pagekey-manual.pdf, compresslevel 1, objectcompresslevel 3, 21 streams, 0 uncompressed, 19 compressed, 2 not compressed, threshold 40
+mkxl run stats  > pdf compacting: 0.000 seconds for 1 inclusions
+mkxl run stats  > result saved in file: ./pagekey-manual.pdf, compresslevel 1, objectcompresslevel 3, 24 streams, 2 uncompressed, 20 compressed, 2 not compressed, threshold 40
 mkxl run stats  > positions: 4 collected, 0 deltas, 0 shared partials, 0 partial entries
 mkxl run stats  > used platform: linux-64, type: unix, binary subtree: texmf-linux-64
 mkxl run stats  > used engine: luametatex version: 2.11.10, functionality level: 20261029, format id: 737, memory mode: 1, compiler: gcc, cversion: 23
-mkxl run stats  > tex properties: 495867 eqtb slots used of 2097152, 64348 control sequences, 262144 hash slots, 7345 misses, approximate memory usage: 112 MB
+mkxl run stats  > tex properties: 495867 eqtb slots used of 2097152, 64362 control sequences, 262144 hash slots, 7347 misses, approximate memory usage: 112 MB
 mkxl run stats  > lua properties: engine: lua 5.5, format 6, used memory: 58 MB, ctx: 55 MB, max: 55 MB, symbol mask: utf (τεχ)
-mkxl run stats  > runtime: 0.396 seconds, 2 processed pages, 2 shipped pages, 5.053 pages/second
+mkxl run stats  > runtime: 0.401 seconds, 2 processed pages, 2 shipped pages, 4.982 pages/second

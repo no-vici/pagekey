@@ -298,7 +298,7 @@ utilitydata.structures.lists.collected={
   ["references"]={
    ["block"]="bodypart",
    ["internal"]=6,
-   ["realpage"]=1,
+   ["realpage"]=2,
    ["section"]=5,
    ["used"]="fit",
   },
