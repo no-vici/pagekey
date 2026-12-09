@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/pagekey.svg" width="96" alt="pagekey logo">
+</p>
+
 # pagekey
 
 Minimalist, Zero-Bloat Pure Rust PDF Page & Metadata CLI Tool.
