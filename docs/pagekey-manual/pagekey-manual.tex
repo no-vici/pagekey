@@ -1,0 +1,183 @@
+\setuppapersize[A4]
+\setuplayout[
+  location=middle,
+  width=middle,
+  height=middle,
+  topspace=0.95cm,
+  bottomspace=1.5cm,
+  header=0.6cm,
+  headerdistance=1.0cm
+]
+
+\setupbodyfont[pagella, 11pt]
+\setuphead[section][style=\bfa]
+\setuphead[title][align=middle]
+\setupitemize[each][indentnext=no]
+
+\setupinteraction[
+  state=start,
+  title={Pagekey Manual},
+  subtitle={Minimalist, Zero-Bloat Pure Rust PDF Page \& Metadata CLI Tool (Version 0.1.0)},
+  author={Pagekey Contributors},
+  subject={User manual and CLI reference for Pagekey},
+  keyword={Pagekey, Rust, PDF, CLI, lopdf, manual},
+]
+
+\placebookmarks[section,subsection]
+\setupinteractionscreen[option=bookmark]
+
+% Keycaps follow Foliokey/Sioyek's TikZ macro. Needs ConTeXt's TikZ module (PGF).
+\usemodule[tikz]
+\usetikzlibrary[backgrounds,calc]
+
+\def\keystroke#1{%
+  \starttikzpicture[baseline=(key.base), very thin, line cap=round, black, rounded corners=0pt]%
+    \node [draw, fill=white, fill opacity=1, rectangle, rounded corners=2pt, inner sep=1pt, minimum width=1.2em, font=\ss\tfx] (key) {#1\strut};
+    \startscope[on background layer]
+      \draw [rounded corners=1pt, fill=white] ($ (key.north west) + (-2pt, 2pt) $) rectangle ($ (key.south east) + (2pt, -2pt) $);
+      \fill [gray!60] ($ (key.south west) + (2pt, 0.1pt) $) -- ($ (key.south west) + (-1pt, -2pt) $)
+                  -- ($ (key.south east) + (1pt, -2pt) $)  -- ($ (key.south east) + (-2pt, 0.1pt) $) -- cycle;
+      \fill [gray!60] ($ (key.south east) + (-0.1pt, 2pt) $) -- ($ (key.south east) + (2pt, -1pt) $)
+                  -- ($ (key.north east) + (2pt, 1pt) $)    -- ($ (key.north east) + (-0.1pt, -2pt) $) -- cycle;
+    \stopscope
+    \draw ($ (key.north west) + (0.1pt, -2pt) $) -- ($ (key.north west) + (-2pt, 1pt) $);
+    \draw ($ (key.north west) + (2pt, -0.1pt) $) -- ($ (key.north west) + (-1pt, 2pt) $);
+    \draw ($ (key.north east) + (-0.1pt, -2pt) $) -- ($ (key.north east) + (2pt, 1pt) $);
+    \draw ($ (key.north east) + (-2pt, -0.1pt) $) -- ($ (key.north east) + (1pt, 2pt) $);
+    \draw ($ (key.south west) + (0.1pt, 2pt) $) -- ($ (key.south west) + (-2pt, -1pt) $);
+    \draw ($ (key.south west) + (2pt, 0.1pt) $) -- ($ (key.south west) + (-1pt, -2pt) $);
+    \draw ($ (key.south east) + (-0.1pt, 2pt) $) -- ($ (key.south east) + (2pt, -1pt) $);
+    \draw ($ (key.south east) + (-2pt, 0.1pt) $) -- ($ (key.south east) + (-1pt, -2pt) $);
+  \stoptikzpicture%
+}
+
+\def\pagenum#1{%
+  \keystroke{#1}%
+}
+\setuppagenumbering[state=start, location={header,middle}, command=\pagenum]
+
+\startluacode
+  interfaces.definecommand("keycombo", {
+    arguments = { { "content", "string" } },
+    macro = function(spec)
+      local first = true
+      for part in string.gmatch(spec, "[^+]+") do
+        if part ~= "" then
+          if not first then context("+") end
+          context("\\keystroke{") context(part) context("}")
+          first = false
+        end
+      end
+    end,
+  })
+\stopluacode
+
+\starttext
+
+\startalignment[middle]
+  \title{Pagekey Manual}
+
+  \blank[small]
+
+  \it{Minimalist, Zero-Bloat Pure Rust PDF Page \& Metadata CLI Tool.\\
+  Version 0.1.0}
+\stopalignment
+
+\blank[big]
+
+Pagekey is a minimal pure-Rust CLI tool for manipulating PDF page structures
+and metadata directly via \type{lopdf}, without external processes such as
+\type{pdftk}, \type{qpdf}, Java, or C++ dependencies. It pairs with
+\type{notekey} (typesetting), \type{dirkey} (file manager), \type{clipkey}
+(clipboard), and \type{foliokey} (PDF reader).
+
+\section{Installation}
+
+Build from source:
+
+\starttyping
+cargo build --release
+\stoptyping
+
+Or install on Arch Linux using the provided script:
+
+\starttyping
+./scripts/arch-install.sh
+\stoptyping
+
+\section{Page Range Expressions}
+
+Page numbers are 1-indexed and support the following forms in \type{--pages}
+and \type{file.pdf:<range>}:
+
+\startitemize
+  \item \bold{Single page:} \type{1}, \type{5}
+  \item \bold{Ascending range:} \type{1-5} (pages 1 through 5)
+  \item \bold{Descending range:} \type{5-1} (pages 5 down to 1)
+  \item \bold{To the end:} \type{2-end} or \type{2-}
+  \item \bold{From the start:} \type{-5} (equivalent to \type{1-5})
+  \item \bold{Combined:} \type{1-3,5,8-end}
+\stopitemize
+
+\section{Subcommands}
+
+\subsection{\type{merge} --- Merge PDFs}
+
+\starttyping
+pagekey merge front.pdf book.pdf:2-end back.pdf -o final.pdf
+\stoptyping
+
+\subsection{\type{split} --- Extract Page Ranges}
+
+\starttyping
+pagekey split book.pdf --pages 1-5,10,12-end -o extract.pdf
+\stoptyping
+
+\subsection{\type{burst} --- Split Into Single-Page PDFs}
+
+\starttyping
+pagekey burst book.pdf --out-dir ./pages/
+\stoptyping
+
+Defaults to \type{./pages/}, writing \type{<stem>_001.pdf},
+\type{<stem>_002.pdf}, etc.
+
+\subsection{\type{delete} --- Delete Pages}
+
+\starttyping
+pagekey delete book.pdf --pages 1,4,10-12 -o cleaned.pdf
+\stoptyping
+
+\subsection{\type{rotate} --- Rotate Pages}
+
+\starttyping
+pagekey rotate book.pdf --deg 90 --pages 3,5 -o rotated.pdf
+\stoptyping
+
+Rotates clockwise by \type{90}, \type{180}, or \type{270} degrees. Omit
+\type{--pages} to rotate all pages.
+
+\subsection{\type{meta} --- View and Edit Metadata}
+
+\starttyping
+# Show current metadata
+pagekey meta book.pdf --show
+
+# Update metadata (safe atomic overwrite if -o is omitted)
+pagekey meta book.pdf \
+  --title "Book Title" \
+  --author "Author Name" \
+  --subject "Subject" \
+  --creator "notekey" \
+  --producer "pagekey" \
+  -o out.pdf
+\stoptyping
+
+\section{Safe File Operations}
+
+When overwriting an input file in place (for example \type{pagekey meta}
+without \type{-o}), \type{pagekey} writes to a temporary file in the same
+directory and atomically renames it to the target path, preventing source
+corruption if an error occurs mid-write.
+
+\stoptext
