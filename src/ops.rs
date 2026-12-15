@@ -4,12 +4,12 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Lưu Document ra tệp đích an toàn (ghi ra tệp tạm cùng thư mục rồi rename để tránh hỏng tệp nguồn khi ghi đè).
+/// Save Document atomically via a temporary file in the same directory.
 fn save_document_safely(doc: &mut Document, output: &Path) -> Result<()> {
     if let Some(parent) = output.parent() {
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent)
-                .with_context(|| format!("Không thể tạo thư mục '{}'", parent.display()))?;
+                .with_context(|| format!("Failed to create directory '{}'", parent.display()))?;
         }
     }
 
@@ -20,20 +20,25 @@ fn save_document_safely(doc: &mut Document, output: &Path) -> Result<()> {
     let temp_path = output.with_file_name(format!(".{}.{}.tmp", file_name, std::process::id()));
 
     doc.save(&temp_path)
-        .with_context(|| format!("Lỗi ghi tệp PDF tạm '{}'", temp_path.display()))?;
+        .with_context(|| format!("Failed to write temporary PDF '{}'", temp_path.display()))?;
+
+    #[cfg(windows)]
+    if output.exists() {
+        let _ = fs::remove_file(output);
+    }
 
     fs::rename(&temp_path, output).with_context(|| {
         let _ = fs::remove_file(&temp_path);
-        format!("Không thể di chuyển tệp tạm sang '{}'", output.display())
+        format!("Failed to move temporary file to '{}'", output.display())
     })?;
 
     Ok(())
 }
 
-/// Phân tích biểu thức chọn trang: ví dụ "1-3,5,7-end" (1-indexed)
+/// Parse 1-based page selection expression (e.g., "1-3,5,7-end").
 pub fn parse_page_spec(spec: &str, max_pages: u32) -> Result<Vec<u32>> {
     if max_pages == 0 {
-        bail!("Tài liệu PDF không có trang nào.");
+        bail!("PDF document has 0 pages.");
     }
     let mut result = Vec::new();
     for part in spec.split(',') {
@@ -48,7 +53,7 @@ pub fn parse_page_spec(spec: &str, max_pages: u32) -> Result<Vec<u32>> {
                 start_str
                     .trim()
                     .parse()
-                    .with_context(|| format!("Số trang bắt đầu không hợp lệ: '{}'", start_str))?
+                    .with_context(|| format!("Invalid start page number: '{}'", start_str))?
             };
             let end: u32 = if end_str.trim().eq_ignore_ascii_case("end") || end_str.trim().is_empty() {
                 max_pages
@@ -56,11 +61,11 @@ pub fn parse_page_spec(spec: &str, max_pages: u32) -> Result<Vec<u32>> {
                 end_str
                     .trim()
                     .parse()
-                    .with_context(|| format!("Số trang kết thúc không hợp lệ: '{}'", end_str))?
+                    .with_context(|| format!("Invalid end page number: '{}'", end_str))?
             };
 
             if start == 0 || end == 0 || start > max_pages || end > max_pages {
-                bail!("Dải trang '{}' vượt quá tổng số trang ({})", token, max_pages);
+                bail!("Page range '{}' exceeds total pages ({})", token, max_pages);
             }
 
             if start <= end {
@@ -71,9 +76,9 @@ pub fn parse_page_spec(spec: &str, max_pages: u32) -> Result<Vec<u32>> {
         } else {
             let page: u32 = token
                 .parse()
-                .with_context(|| format!("Số trang không hợp lệ: '{}'", token))?;
+                .with_context(|| format!("Invalid page number: '{}'", token))?;
             if page == 0 || page > max_pages {
-                bail!("Trang {} vượt quá tổng số trang ({})", page, max_pages);
+                bail!("Page {} exceeds total pages ({})", page, max_pages);
             }
             result.push(page);
         }
@@ -81,11 +86,10 @@ pub fn parse_page_spec(spec: &str, max_pages: u32) -> Result<Vec<u32>> {
     Ok(result)
 }
 
-/// Tách chuỗi đầu vào dạng "file.pdf:2-end" thành (PathBuf, Option<String>)
+/// Split "<file.pdf>:<range>" into (PathBuf, Option<String>).
 pub fn parse_input_arg(arg: &str) -> (PathBuf, Option<String>) {
     if let Some((path_part, spec_part)) = arg.rsplit_once(':') {
         let p = Path::new(path_part);
-        // Tránh nhầm ổ đĩa Windows như C:\file.pdf
         if !path_part.is_empty() && p.exists() {
             return (p.to_path_buf(), Some(spec_part.to_string()));
         }
@@ -93,10 +97,10 @@ pub fn parse_input_arg(arg: &str) -> (PathBuf, Option<String>) {
     (PathBuf::from(arg), None)
 }
 
-/// Ghép nhiều file PDF (hoặc các dải trang chỉ định) thành 1 file PDF duy nhất
+/// Merge multiple PDF files (or selected page ranges) into a single PDF.
 pub fn merge_pdfs(inputs: &[(PathBuf, Option<Vec<u32>>)], output: &Path) -> Result<()> {
     if inputs.is_empty() {
-        bail!("Chưa cung cấp tệp PDF đầu vào.");
+        bail!("No input PDF files provided.");
     }
 
     let mut max_id = 1;
@@ -106,7 +110,7 @@ pub fn merge_pdfs(inputs: &[(PathBuf, Option<Vec<u32>>)], output: &Path) -> Resu
 
     for (path, page_filter) in inputs {
         let mut doc = Document::load(path)
-            .with_context(|| format!("Không thể mở tệp PDF '{}'", path.display()))?;
+            .with_context(|| format!("Failed to open PDF '{}'", path.display()))?;
 
         let total = doc.get_pages().len() as u32;
         let selected_nums: Vec<u32> = match page_filter {
@@ -120,12 +124,32 @@ pub fn merge_pdfs(inputs: &[(PathBuf, Option<Vec<u32>>)], output: &Path) -> Resu
         let renumbered_all = doc.get_pages();
         for num in selected_nums {
             let Some(&pid) = renumbered_all.get(&num) else {
-                bail!("Không tìm thấy trang {} trong '{}'", num, path.display());
+                bail!("Page {} not found in '{}'", num, path.display());
             };
-            let obj = doc
+            let mut obj = doc
                 .get_object(pid)
-                .with_context(|| format!("Không thể đọc trang {} trong '{}'", num, path.display()))?;
-            documents_pages.push((pid, obj.clone()));
+                .with_context(|| format!("Failed to read page {} in '{}'", num, path.display()))?
+                .clone();
+            if let Ok(dict) = obj.as_dict_mut() {
+                if !dict.has(b"MediaBox") {
+                    let mut cur_parent = dict.get(b"Parent").ok().and_then(|o| o.as_reference().ok());
+                    while let Some(parent_id) = cur_parent {
+                        if let Ok(Object::Dictionary(pdict)) = doc.get_object(parent_id) {
+                            if let Ok(mb) = pdict.get(b"MediaBox") {
+                                dict.set("MediaBox", mb.clone());
+                                break;
+                            }
+                            cur_parent = pdict.get(b"Parent").ok().and_then(|o| o.as_reference().ok());
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+            // Allocate a fresh ObjectId per page entry so duplicated pages (e.g. `1,1`) stay independent
+            let unique_pid: ObjectId = (max_id, 0);
+            max_id += 1;
+            documents_pages.push((unique_pid, obj));
         }
         documents_objects.extend(doc.objects);
     }
@@ -163,10 +187,10 @@ pub fn merge_pdfs(inputs: &[(PathBuf, Option<Vec<u32>>)], output: &Path) -> Resu
     }
 
     let Some((pages_id, pages_obj)) = pages_object else {
-        bail!("Không tìm thấy node Pages hợp lệ trong tài liệu.");
+        bail!("No valid Pages node found in PDF document.");
     };
     let Some((catalog_id, catalog_obj)) = catalog_object else {
-        bail!("Không tìm thấy node Catalog hợp lệ trong tài liệu.");
+        bail!("No valid Catalog node found in PDF document.");
     };
 
     for (object_id, object) in &documents_pages {
@@ -211,22 +235,22 @@ pub fn merge_pdfs(inputs: &[(PathBuf, Option<Vec<u32>>)], output: &Path) -> Resu
     save_document_safely(&mut document, output)
 }
 
-/// Rút trích dải trang chỉ định ra file PDF mới
+/// Extract specified page ranges into a new PDF file.
 pub fn split_pdf(input: &Path, pages_spec: &str, output: &Path) -> Result<()> {
     let doc = Document::load(input)
-        .with_context(|| format!("Không thể mở tệp PDF '{}'", input.display()))?;
+        .with_context(|| format!("Failed to open PDF '{}'", input.display()))?;
     let max_pages = doc.get_pages().len() as u32;
     let selected = parse_page_spec(pages_spec, max_pages)?;
     merge_pdfs(&[(input.to_path_buf(), Some(selected))], output)
 }
 
-/// Tách từng trang thành các file PDF riêng lẻ (page_001.pdf, page_002.pdf...)
+/// Split each page into an individual PDF file (<stem>_001.pdf, <stem>_002.pdf...).
 pub fn burst_pdf(input: &Path, out_dir: &Path) -> Result<usize> {
     let doc = Document::load(input)
-        .with_context(|| format!("Không thể mở tệp PDF '{}'", input.display()))?;
+        .with_context(|| format!("Failed to open PDF '{}'", input.display()))?;
     let max_pages = doc.get_pages().len() as u32;
     fs::create_dir_all(out_dir)
-        .with_context(|| format!("Không thể tạo thư mục '{}'", out_dir.display()))?;
+        .with_context(|| format!("Failed to create directory '{}'", out_dir.display()))?;
 
     let stem = input
         .file_stem()
@@ -240,10 +264,10 @@ pub fn burst_pdf(input: &Path, out_dir: &Path) -> Result<usize> {
     Ok(max_pages as usize)
 }
 
-/// Xóa các trang chỉ định khỏi file PDF
+/// Delete specified pages from a PDF file.
 pub fn delete_pages(input: &Path, pages_spec: &str, output: &Path) -> Result<()> {
     let doc = Document::load(input)
-        .with_context(|| format!("Không thể mở tệp PDF '{}'", input.display()))?;
+        .with_context(|| format!("Failed to open PDF '{}'", input.display()))?;
     let max_pages = doc.get_pages().len() as u32;
     let to_delete = parse_page_spec(pages_spec, max_pages)?;
     let keep: Vec<u32> = (1..=max_pages)
@@ -251,12 +275,12 @@ pub fn delete_pages(input: &Path, pages_spec: &str, output: &Path) -> Result<()>
         .collect();
 
     if keep.is_empty() {
-        bail!("Không thể xóa toàn bộ số trang của tài liệu.");
+        bail!("Cannot delete all pages from the document.");
     }
     merge_pdfs(&[(input.to_path_buf(), Some(keep))], output)
 }
 
-/// Xoay trang (90, 180, 270 độ)
+/// Rotate pages clockwise by 90, 180, or 270 degrees.
 pub fn rotate_pages(
     input: &Path,
     degrees: i64,
@@ -264,11 +288,11 @@ pub fn rotate_pages(
     output: &Path,
 ) -> Result<()> {
     if !matches!(degrees.rem_euclid(360), 0 | 90 | 180 | 270) {
-        bail!("Góc xoay phải là bội số của 90 độ (90, 180, 270).");
+        bail!("Rotation angle must be a multiple of 90 degrees (90, 180, 270).");
     }
 
     let mut doc = Document::load(input)
-        .with_context(|| format!("Không thể mở tệp PDF '{}'", input.display()))?;
+        .with_context(|| format!("Failed to open PDF '{}'", input.display()))?;
     let pages = doc.get_pages();
     let max_pages = pages.len() as u32;
 
@@ -419,13 +443,13 @@ mod tests {
         create_dummy_pdf(&pdf_a, 3);
         create_dummy_pdf(&pdf_b, 2);
 
-        // Merge: 3 + 2 = 5 trang
-        merge_pdfs(&[(pdf_a, None), (pdf_b, None)], &merged).unwrap();
-        assert_eq!(Document::load(&merged).unwrap().get_pages().len(), 5);
+        // Merge with duplicated page (a.pdf:1,1-3 + b.pdf = 6 pages)
+        merge_pdfs(&[(pdf_a, Some(vec![1, 1, 2, 3])), (pdf_b, None)], &merged).unwrap();
+        assert_eq!(Document::load(&merged).unwrap().get_pages().len(), 6);
 
-        // Delete trang 2 và 4 -> còn 3 trang
+        // Delete pages 2 and 4 -> 4 pages remaining
         delete_pages(&merged, "2,4", &deleted).unwrap();
-        assert_eq!(Document::load(&deleted).unwrap().get_pages().len(), 3);
+        assert_eq!(Document::load(&deleted).unwrap().get_pages().len(), 4);
 
         // Rotate trang 1 thêm 90 độ
         rotate_pages(&deleted, 90, Some("1"), &rotated).unwrap();

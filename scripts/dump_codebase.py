@@ -3,14 +3,15 @@ import os, pathlib
 root = pathlib.Path(".")
 out_file = root / "pagekey_codebase.txt"
 skip_dirs = {".git", "target", "dist"}
-skip_exts = {".pdf", ".png", ".jpg", ".jpeg", ".log", ".tuc", ".pgf", ".epub"}
+skip_exts = {".pdf", ".png", ".jpg", ".jpeg", ".svg", ".log", ".tuc", ".pgf", ".epub"}
+skip_files = {"Cargo.lock", "pagekey_codebase.txt"}
 
 files = []
 for dirpath, dirnames, filenames in os.walk(root):
     dirnames[:] = sorted(d for d in dirnames if d not in skip_dirs)
     for fn in sorted(filenames):
         p = pathlib.Path(dirpath) / fn
-        if p == out_file or p.suffix.lower() in skip_exts:
+        if fn in skip_files or p.suffix.lower() in skip_exts:
             continue
         files.append(p)
 

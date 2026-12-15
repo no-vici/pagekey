@@ -18,79 +18,79 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Ghép nhiều file PDF (hỗ trợ dải trang: file.pdf:2-end)
+    /// Merge multiple PDF files (supports page ranges: file.pdf:2-end)
     Merge {
-        /// Danh sách file PDF đầu vào (ví dụ: front.pdf book.pdf:2-end back.pdf)
+        /// Input PDF files (e.g., front.pdf book.pdf:2-end back.pdf)
         #[arg(required = true)]
         inputs: Vec<String>,
 
-        /// Đường dẫn tệp PDF đầu ra
+        /// Output PDF path
         #[arg(short, long)]
         output: PathBuf,
     },
 
-    /// Rút trích một hoặc nhiều dải trang ra file PDF mới
+    /// Extract a page range into a new PDF file
     Split {
-        /// Tệp PDF nguồn
+        /// Input PDF file
         input: PathBuf,
 
-        /// Dải trang cần lấy (ví dụ: 1-5,8,10-end)
+        /// Page range to extract (e.g., 1-5,8,10-end)
         #[arg(short, long)]
         pages: String,
 
-        /// Đường dẫn tệp PDF đầu ra
+        /// Output PDF path
         #[arg(short, long)]
         output: PathBuf,
     },
 
-    /// Tách từng trang PDF thành các file riêng lẻ
+    /// Split each page into an individual PDF file
     Burst {
-        /// Tệp PDF nguồn
+        /// Input PDF file
         input: PathBuf,
 
-        /// Thư mục lưu các trang đã tách
+        /// Directory to save individual pages
         #[arg(short, long, default_value = "./pages")]
         out_dir: PathBuf,
     },
 
-    /// Xóa các trang chỉ định khỏi file PDF
+    /// Remove specified pages from a PDF file
     Delete {
-        /// Tệp PDF nguồn
+        /// Input PDF file
         input: PathBuf,
 
-        /// Dải trang cần xóa (ví dụ: 1,4,10-12)
+        /// Page range to delete (e.g., 1,4,10-12)
         #[arg(short, long)]
         pages: String,
 
-        /// Đường dẫn tệp PDF đầu ra
+        /// Output PDF path
         #[arg(short, long)]
         output: PathBuf,
     },
 
-    /// Xoay trang PDF (90, 180, 270 độ)
+    /// Rotate PDF pages clockwise (90, 180, or 270 degrees)
     Rotate {
-        /// Tệp PDF nguồn
+        /// Input PDF file
         input: PathBuf,
 
-        /// Góc xoay theo chiều kim đồng hồ (90, 180, 270)
+        /// Clockwise rotation angle (90, 180, 270)
         #[arg(short, long)]
         deg: i64,
 
-        /// Dải trang cần xoay (bỏ trống nếu xoay toàn bộ tài liệu)
+        /// Page range to rotate (rotates all pages if omitted)
         #[arg(short, long)]
         pages: Option<String>,
 
-        /// Đường dẫn tệp PDF đầu ra
+        /// Output PDF path
         #[arg(short, long)]
         output: PathBuf,
     },
 
-    /// Xem hoặc chỉnh sửa Metadata của file PDF
+    /// View or edit PDF Metadata
     Meta {
-        /// Tệp PDF nguồn
+        /// Input PDF file
         input: PathBuf,
 
-        /// Hiển thị thông tin metadata hiện tại
+        /// Display metadata fields
         #[arg(long)]
         show: bool,
 
@@ -109,7 +109,7 @@ enum Commands {
         #[arg(long)]
         producer: Option<String>,
 
-        /// Đường dẫn tệp PDF đầu ra (mặc định ghi đè lên file gốc nếu không chỉ định)
+        /// Output PDF path (overwrites input atomically if omitted)
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
@@ -126,7 +126,7 @@ fn main() -> Result<()> {
                 let pages = match spec_opt {
                     Some(spec) => {
                         let doc = Document::load(&path)
-                            .with_context(|| format!("Không thể mở tệp PDF '{}'", path.display()))?;
+                            .with_context(|| format!("Failed to open PDF '{}'", path.display()))?;
                         let max = doc.get_pages().len() as u32;
                         Some(ops::parse_page_spec(&spec, max)?)
                     }
@@ -135,22 +135,22 @@ fn main() -> Result<()> {
                 parsed_inputs.push((path, pages));
             }
             ops::merge_pdfs(&parsed_inputs, &output)?;
-            println!("Đã ghép thành công -> {}", output.display());
+            println!("Merged -> {}", output.display());
         }
 
         Commands::Split { input, pages, output } => {
             ops::split_pdf(&input, &pages, &output)?;
-            println!("Đã tách trang -> {}", output.display());
+            println!("Split -> {}", output.display());
         }
 
         Commands::Burst { input, out_dir } => {
             let count = ops::burst_pdf(&input, &out_dir)?;
-            println!("Đã tách {} trang vào thư mục '{}'", count, out_dir.display());
+            println!("Burst {} pages into '{}'", count, out_dir.display());
         }
 
         Commands::Delete { input, pages, output } => {
             ops::delete_pages(&input, &pages, &output)?;
-            println!("Đã xóa trang -> {}", output.display());
+            println!("Deleted pages -> {}", output.display());
         }
 
         Commands::Rotate {
@@ -160,12 +160,12 @@ fn main() -> Result<()> {
             output,
         } => {
             ops::rotate_pages(&input, deg, pages.as_deref(), &output)?;
-            println!("Đã xoay trang -> {}", output.display());
+            println!("Rotated pages -> {}", output.display());
         }
 
         Commands::Meta {
             input,
-            show: _,
+            show,
             title,
             author,
             subject,
@@ -192,7 +192,10 @@ fn main() -> Result<()> {
                     producer.as_deref(),
                     &target,
                 )?;
-                println!("Đã cập nhật metadata -> {}", target.display());
+                println!("Updated metadata -> {}", target.display());
+                if show {
+                    ops::show_metadata(&target)?;
+                }
             }
         }
     }
